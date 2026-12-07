@@ -41,6 +41,7 @@
     font-family:'IBM Plex Mono', monospace; transition:background .2s ease, color .2s ease;}
   #map{position:absolute; inset:0; background:var(--map-bg);}
   .leaflet-container{background:var(--map-bg);}
+  .tiles-dark{filter:invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);}
 
   .hud{position:absolute; z-index:1000; pointer-events:none;}
   .hud > *{pointer-events:auto;}
@@ -214,26 +215,14 @@
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
   let baseLayer = null;
-  let labelLayer = null;
 
   function updateBasemap(mode) {
     if (baseLayer) map.removeLayer(baseLayer);
-    if (labelLayer) map.removeLayer(labelLayer);
-    if (mode === 'light') {
-      baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
-      }).addTo(map);
-      labelLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19, opacity: 0.8,
-      }).addTo(map);
-    } else {
-      baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
-      }).addTo(map);
-      labelLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd', maxZoom: 19, opacity: 0.6,
-      }).addTo(map);
-    }
+    baseLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      className: mode === 'light' ? '' : 'tiles-dark',
+    }).addTo(map);
     if (geoLayer) restyleAll();
   }
 
@@ -322,7 +311,10 @@
         const dateSet = new Set();
         geojson.features.forEach(f => (f.properties.series || []).forEach(s => dateSet.add(s.date_wib)));
         availableDates = [...dateSet].sort();
-        selectedDate = availableDates[0] || null;
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+        selectedDate = availableDates.includes(today)
+          ? today
+          : (availableDates.filter(d => d <= today).pop() || availableDates[0] || null);
         buildDatebar();
 
         geoLayer = L.geoJSON(geojson, {
