@@ -1,13 +1,13 @@
 {
-  "generated_at_wib": "2026-12-20T09:09:03.609515+07:00",
+  "generated_at_wib": "2026-12-21T09:33:06.537009+07:00",
   "n_wilayah": 371,
   "n_wilayah_dengan_data": 371,
   "available_dates": [
-    "2026-12-19",
     "2026-12-20",
     "2026-12-21",
     "2026-12-22",
-    "2026-12-23"
+    "2026-12-23",
+    "2026-12-24"
   ],
   "sumber": "CAMS (Copernicus Atmosphere Monitoring Service)"
 }
